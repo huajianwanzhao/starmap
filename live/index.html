@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!-- 自动生成：node prototype/build-live.js（源头是 prototype/星图.html）—— 不要手改本文件 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>星图 · 在线体验版</title>
+<!-- KaTeX 公式排版：非阻塞加载。没有网络 / CDN 被墙时页面照常显示，公式自动退化成等宽文本 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="live.css" />
+</head>
+<body>
+  <div class="nebula"></div>
+  <div class="stars" id="stars"></div>
+
+  <section class="screen-landing" id="landing">
+    <div class="landing">
+      <div class="kicker">为好奇心点一盏灯</div>
+      <h1 id="landH1">今天，想<em>搞懂</em>什么？</h1>
+      <div class="ask">
+        <input id="q" placeholder="输入任意问题、概念或课程名…" autocomplete="off" />
+        <button id="go">→</button>
+      </div>
+      <div class="hint" id="landHint">按 Enter 开始 · 你的问题会在这里长成一片星图</div>
+      <div class="modes" id="modes">
+        <button class="modebtn active" data-m="principle">💡 我想弄懂一个原理</button>
+        <button class="modebtn" data-m="fact">🔎 我只想知道一个事实</button>
+      </div>
+      <div class="chips" id="chips">
+        <button>梯度下降</button>
+        <button>傅里叶变换在干什么</button>
+        <button>数学里的正则化是什么</button>
+        <button>新教伦理和资本主义</button>
+        <button>为什么印象派一开始被骂</button>
+        <button>为什么天空是蓝的</button>
+      </div>
+      <div class="landfoot">
+        <span>在线体验版 · 数据只存在你自己的浏览器里 · 讲解由 AI 实时生成，可能出错，请自行核对</span>
+        <button class="lfbtn" id="aboutOpenL">关于 · 合规</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen-universe" id="universe">
+    <div class="topbar">
+      <div class="tleft">
+        <button class="brand" id="homeBtn" title="回到首页"><span class="dot"></span>首页</button>
+        <div class="brandwrap">
+          <button class="brand sq" id="brandBtn" title="我问过的问题"><span class="caret">▼</span></button>
+          <div class="menu" id="menu"></div>
+        </div>
+        <div class="searchwrap">
+          <input class="sinput" id="searchInput" placeholder="搜节点，或直接问一个新问题…" autocomplete="off" spellcheck="false">
+          <div class="sres" id="sres"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="focusBtn" class="active">聚焦</button>
+        <button id="laneBtn">航线</button>
+        <button id="mergeBtn">合并</button>
+        <button id="zOut">−</button>
+        <button id="zIn">＋</button>
+        <button id="fitBtn">全景</button>
+        <button id="exportBtn" title="导出成 .md 文件夹（Obsidian 可直接打开）">导出</button>
+        <button id="cfgBtn">设置</button>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="world" id="world">
+        <svg class="links" id="links" width="1" height="1"></svg>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="phead">
+        <button class="ghost" id="backBtn">←</button>
+        <div class="crumb" id="crumb"></div>
+        <button class="ghost" id="regenBtn" title="重新生成这段讲义">↻</button>
+        <button class="ghost" id="delBtn" title="删除这个节点（Delete）">🗑</button>
+        <button class="ghost" id="closeBtn">✕</button>
+      </div>
+      <div class="ptabs" id="ptabs">
+        <button data-tab="lecture" class="on">讲义</button>
+        <button data-tab="cards">闪卡</button>
+      </div>
+      <div class="pbody" id="pbody"></div>
+      <div class="pfoot">
+        <div class="askline">
+          <input id="followInput" placeholder="追问一句…" autocomplete="off" />
+          <button id="followBtn">↑</button>
+        </div>
+        <div class="followhint">你的追问会长成星图上的一个节点</div>
+      </div>
+    </aside>
+
+    <div class="minimap" id="minimap"><div class="mm-tip">你的宇宙</div><div class="mm-inner" id="mmInner"></div><div class="mm-view" id="mmView"></div></div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <div class="cfgmodal" id="cfgModal">
+    <div class="cfgcard">
+      <div class="cfgh">模型配置</div>
+      <div class="cfgsub" id="cfgSub">填一次就行。</div>
+      <label class="cfgl"><span>API 地址</span><input id="cfgBase" placeholder="https://api.deepseek.com/v1" autocomplete="off" /></label>
+      <label class="cfgl"><span>API KEY</span><input id="cfgKey" type="password" placeholder="sk-…" autocomplete="off" /></label>
+      <label class="cfgl"><span>模型名</span><input id="cfgModel" placeholder="deepseek-chat" autocomplete="off" /></label>
+      <div class="cfgprov">
+        <button data-prov="deepseek">DeepSeek</button>
+        <button data-prov="zhipu">智谱</button>
+        <button data-prov="dashscope">通义千问</button>
+        <button data-prov="moonshot">Moonshot</button>
+        <button data-prov="openai">OpenAI</button>
+      </div>
+      <div class="cfgmsg" id="cfgMsg"></div>
+      <div class="cfgacts">
+        <button class="primary" id="cfgSave">保存</button>
+        <button id="cfgTest">测试连接</button>
+        <button id="aboutOpen">关于 · 合规</button>
+        <button id="cfgClose">关闭</button>
+      </div>
+      <div class="cfgnote" id="cfgNote"></div>
+    </div>
+  </div>
+
+  <div class="cfgmodal" id="aboutModal">
+    <div class="cfgcard aboutcard">
+      <div class="cfgh">关于 · 合规说明</div>
+      <div class="cfgsub">这一页里的每一句话，都是模型在你点开它的那一刻现写的。下面是它的来源、它会怎么出错，以及你的数据去了哪里。</div>
+
+      <div class="absec">
+        <h4><span class="abi">⚑</span>你现在打开的是在线版</h4>
+        <p>这一版没有服务端：页面直接在浏览器里调用模型接口（默认 DeepSeek），你填的 API Key 只写进<b>你这个浏览器的 localStorage</b>，不会上传到任何地方——除了它本来就要发给模型服务商的那次请求。</p>
+        <p>你长出来的星图、看过的讲义，同样只存在这个浏览器里。<b>换台电脑、换个浏览器、或者清一次浏览器数据，就会回到初始状态。</b>想让成果落成一个可以备份的文件，请用仓库里的服务端模式（<code>start-server.bat</code>），数据会写进本机的 <code>star.db</code>；也可以点顶栏的「导出」，把整张星图下载成 .md 文件夹。</p>
+        <p>在线版的定位是「先试试看」；它和完整版共用同一份前端代码，功能一致。</p>
+        <p>唯一换不了的是一样东西：<b>模具</b>。讲义「长什么样」定义在服务端的 <code>templates/*.rules</code> 里，这个版本读不到那些文件，只能用内置的那一副默认模具。</p>
+      </div>
+
+      <div class="absec">
+        <h4><span class="abi">✦</span>内容由 AI 生成</h4>
+        <p>每一份讲义、每一个概念名、每一条「常见误解」，都由大语言模型（默认 <code>deepseek-chat</code>，经 DeepSeek API）实时生成。星图的形状也一样：哪些概念该被拎出来、它们之间是什么关系，由模型决定，前端只负责排布。</p>
+        <p>这个项目<b>没有预置知识库</b>。离线模式（双击 HTML、断网演示）里内置了少量样例内容，页面上会标注；除此之外没有人工撰写的讲解文字。</p>
+      </div>
+
+      <div class="absec">
+        <h4><span class="abi">⚠</span>它一定会说错</h4>
+        <p>模型会编。它可能给出错误的年份、人名、公式，也可能把两个概念的关系说反。</p>
+        <p>生成之后有一道<b>零 API 成本的字符串自检</b>（17 项，例如「事实必须一句话说完」「洞察不能只是空话」「不要重复这个星团里已有的概念」）。不合格时会在讲义末尾打一行 <code>##CHECK fail …</code>，并在本机的生成记录里记为一次不合格 —— 但<b>它不会自动改写</b>，重写与否由你按讲义右上角的 ↻ 决定。自检只能拦住格式和空洞，<span class="warn">拦不住错误的知识</span>。</p>
+        <p>所以请把它当成一个<b>把「不懂」变成「可以追问的结构」的工具</b>，而不是答案来源。要写进作业、论文、汇报，或拿来做决定的数字和结论，请回到教材、论文或官方来源核对。</p>
+      </div>
+
+      <div class="absec">
+        <h4><span class="abi">⇢</span>你的数据去了哪里</h4>
+        <ul>
+          <li>你问的每个问题都会以一次 HTTP 请求发给上面配置的模型服务商（默认 DeepSeek）。发送的内容包括：你的问题原文、当前节点的名字、以及同一个星团里已经出现过的概念名（只用于避免重复给出同一个概念）。</li>
+          <li>所以请不要在这里输入<b>个人隐私、未公开的研究数据或受保密约束的材料</b>。</li>
+          <li>星图结构、讲义正文和生成记录只写入本机的 <code>star.db</code>（SQLite 单文件），不上传、不统计、不向任何第三方共享。删掉这个文件就等于清空全部数据。</li>
+          <li>页面不设 cookie，不接第三方统计、广告或追踪脚本。唯一的外部资源是用来排版数学公式的 KaTeX（可选，从 CDN 加载；加载失败时公式退化成纯文本，不影响阅读）。</li>
+        </ul>
+      </div>
+
+      <div class="absec">
+        <h4><span class="abi">⚿</span>凭据与部署边界</h4>
+        <p>服务端模式下，API Key 由本机 Node 服务读取 <code>config.json</code>，浏览器只在设置面板里把它发往 <code>127.0.0.1</code> 一次。但 <b>config.json 里是明文</b>——请不要把它提交到公开仓库或分享出去。</p>
+        <p>直连模式（双击 HTML）下没有服务端，Key 会以明文存进这个浏览器的 localStorage。<b>不要在公用电脑上用直连模式。</b></p>
+        <p>服务只监听 <code>127.0.0.1</code>，且所有 <code>/api/*</code> 接口没有任何鉴权。这意味着它只能在本机使用。<span class="warn">一旦挂到公网，/api/lecture 就等于一个任何人都能调用的开放模型代理，会花光你的额度。</span>要公开部署，必须先加访问令牌、限流和 HTTPS。</p>
+      </div>
+
+      <div class="absec">
+        <h4><span class="abi">⌘</span>依赖与授权</h4>
+        <p>零第三方运行时依赖：没有 <code>package.json</code>，没有 npm 包，没有前端框架。服务端只用 Node 内置的 <code>http</code> / <code>fs</code> / <code>path</code> 与内置 SQLite（<code>node:sqlite</code>），其余代码均为本项目自己写的。</p>
+      </div>
+
+      <div class="cfgacts">
+        <button class="primary" id="aboutClose">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfgmodal" id="recentModal">
+    <div class="cfgcard">
+      <div class="cfgh">最近弄懂的</div>
+      <div class="cfgsub" id="recentSub">这张星图不是一次想出来的 —— 它是这些次点开累积出来的。</div>
+      <div class="recentlist" id="recentList"></div>
+      <div class="cfgacts">
+        <button class="primary" id="recentClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cfgmodal" id="tplModal">
+    <div class="cfgcard">
+      <div class="cfgh">模具</div>
+      <div class="cfgsub" id="tplSub">讲义长什么样，由这一份纯文本决定 —— 不是设置项，是一个你能打开、能改的文件。</div>
+      <div class="tpllist" id="tplList"></div>
+      <div class="tpldir" id="tplDir"></div>
+      <div class="cfgacts">
+        <button class="primary" id="tplOpenDir">打开模板文件夹</button>
+        <button id="tplClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="askmerge" id="mergeBox">
+    <div class="mt" id="mbT">你好像问过一个很像的问题</div>
+    <div class="mq" id="mbQ"></div>
+    <div class="ma">
+      <button class="primary" id="mbSame">算同一个 · 带我去</button>
+      <button id="mbNew">不一样 · 问新的</button>
+    </div>
+  </div>
+
+<!-- 诊断浮层：页面出问题时把它截图发给开发；平时点一下就收起来 -->
+<div id="diag"></div>
+
+<script src="live.js"></script>
+</body>
+</html>

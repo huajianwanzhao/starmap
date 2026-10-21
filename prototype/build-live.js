@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// 从 星图.html 生成 03-live.html（在线体验版）。零依赖。
+// 从 星图.html 生成两个在线体验版：
+//   1) prototype/03-live.html —— 单文件，双击就能用、能整份发给别人
+//   2) live/index.html + live/live.css + live/live.js —— 解耦版，改样式/脚本不用翻 3800 行的单文件
 // 两页共用同一份前端代码，只有 4 处不同：标题、页脚、关于里多一段「你现在打开的是在线版」、配置弹窗的直连文案。
-// 改完 星图.html 跑一次 node build-live.js 即可，不要手工改 03-live.html。
+// 改完 星图.html 跑一次 node build-live.js 即可，两个产物都是自动生成的，不要手改。
 const fs = require('fs'), path = require('path');
 const ROOT = __dirname;
 const SRC = path.join(ROOT, '星图.html'), OUT = path.join(ROOT, '03-live.html');
+const LIVE = path.join(ROOT, '..', 'live');
 const PATCH = [
   [
     "<title>星图 · 交互原型（联网版）</title>",
@@ -24,6 +27,8 @@ const PATCH = [
   ]
 ];
 
+function fail(msg){ console.error('× ' + msg); process.exit(1); }
+
 let s = fs.readFileSync(SRC, 'utf8'), ok = 0;
 for (const [from, to] of PATCH) {
   const c = s.split(from).length - 1;
@@ -31,6 +36,40 @@ for (const [from, to] of PATCH) {
   else console.error('× 匹配 ' + c + ' 次（应为 1）：' + from.slice(0, 50).replace(/\n/g, '⏎'));
   s = s.split(from).join(to);
 }
+
+// ---------- 1) 单文件版 ----------
 fs.writeFileSync(OUT, s, 'utf8');
+
+// ---------- 2) 解耦版：live/index.html + live.css + live.js ----------
+const styleM = s.match(/<style>([\s\S]*?)<\/style>/);
+if (!styleM) fail('星图.html 里找不到 <style> 块');
+const css = styleM[1].replace(/^\n/, '');
+
+let html = s.replace(styleM[0], '<link rel="stylesheet" href="live.css" />');
+const codes = [];
+html = html.replace(/<script>([\s\S]*?)<\/script>/g, function(m, code){
+  codes.push(code.replace(/^\n/, '').replace(/\s+$/, ''));
+  return '';
+});
+if (codes.length !== 2) fail('内联 <script> 块数是 ' + codes.length + '（预期 2：诊断浮层 + 主程序）');
+html = html.replace('</body>', '<script src="live.js"></script>\n</body>');
+html = html.replace('<head>', '<head>\n<!-- 自动生成：node prototype/build-live.js（源头是 prototype/星图.html）—— 不要手改本文件 -->');
+html = html.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n');
+
+const cssHead = '/* 星图 · 在线体验版 · 样式\n'
+  + ' * 自动生成自 prototype/星图.html 的 <style> 块 —— 不要手改这个文件；改 星图.html 后跑 node prototype/build-live.js\n'
+  + ' */\n\n';
+const jsHead = '/* 星图 · 在线体验版 · 脚本\n'
+  + ' * 自动生成自 prototype/星图.html 的两段内联 <script>（上一段：诊断浮层；下一段：主程序）\n'
+  + ' * 不要手改这个文件；改 星图.html 后跑 node prototype/build-live.js\n'
+  + ' */\n\n';
+
+fs.mkdirSync(LIVE, { recursive: true });
+fs.writeFileSync(path.join(LIVE, 'index.html'), html, 'utf8');
+fs.writeFileSync(path.join(LIVE, 'live.css'), cssHead + css, 'utf8');
+fs.writeFileSync(path.join(LIVE, 'live.js'), jsHead + codes.join('\n\n'), 'utf8');
+
 console.log((ok === PATCH.length ? '✓ 已生成 ' : '! 仅 ') + path.basename(OUT) + '（' + ok + '/' + PATCH.length + ' 处替换，' + s.split('\n').length + ' 行）');
+console.log('✓ 已生成 live/index.html + live.css + live.js（' + html.split('\n').length + ' 行 / '
+  + css.split('\n').length + ' 行 CSS / ' + codes.join('').split('\n').length + ' 行 JS）');
 if (ok !== PATCH.length) process.exit(1);

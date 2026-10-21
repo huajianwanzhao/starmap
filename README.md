@@ -45,7 +45,7 @@
 
 打开上面的链接，按提示填一次自己的  API Key。页面**直接在浏览器里调用模型接口**，没有服务端，没有任何东西被上传到第三方（除了发给模型服务商的请求）。星图和讲义存在你浏览器的 localStorage 里。
 
-- 对应文件：`prototype/03-live.html`（单文件，可以下载下来双击直接用）
+- 对应文件：`prototype/03-live.html`（单文件，下载下来双击就能用、也能整份发给别人）。想改样式或脚本时不用翻这份 3800 行的文件 —— `live/` 里是同一份页面的解耦版：`index.html` + `live.css` + `live.js`，双击 `live/index.html` 一样能跑。两个产物都由 `node prototype/build-live.js` 从 `prototype/星图.html` 生成，**不要手改**。
 - 换电脑、换浏览器、清一次浏览器数据 = 回到初始状态。
 
 ### 2. 本地完整版（推荐，数据落盘）
@@ -179,6 +179,7 @@ Obsidian 解决的是「存哪里、怎么连」，不解决「我到底哪里�
 ```
 .
 ├─ index.html              跳转到 prototype/03-live.html（给 GitHub Pages 用）
+├─ live/                   在线体验版的解耦版（index.html + live.css + live.js，自动生成）
 ├─ config.example.json     配置模板，复制成 prototype/config.json 后填 Key
 ├─ 学习网站-头脑风暴.md      早期设计文档（部分内容已被实现推翻，见文末说明）
 ├─ 答辩讲稿.md              8 分钟答辩讲稿 + 可能被问到的问题
@@ -186,7 +187,7 @@ Obsidian 解决的是「存哪里、怎么连」，不解决「我到底哪里�
 └─ prototype/
    ├─ 星图.html            ★ 正式版前端（配合服务端使用）
    ├─ 03-live.html         ★ 在线体验版（单文件，浏览器直连模型）
-   ├─ build-live.js        从 星图.html 生成 03-live.html（改完主文件跑一次）
+   ├─ build-live.js        从 星图.html 生成 03-live.html 和 live/（改完主文件跑一次）
    ├─ templates/           模具：每个 .rules 改一种讲义写法（换一副 = 换个说法）
    ├─ server.js            本地服务端：静态托管 + 模型代理 + SQLite + 自检
    ├─ start-server.bat     Windows 一键启动

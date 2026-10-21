@@ -88,7 +88,7 @@ try {
     .catch(function(){ DIRECT = true; });
 } catch (e) { DIRECT = true; modeReady = Promise.resolve(); }
 var BUILD = '2026-10-17d';
-try { console.log('%c 星图 build ' + BUILD, 'color:#8ab4f8;font-weight:bold'); } catch (e) {}
+try { console.log('%c 星图 build ' + BUILD, 'color:#4d6bfe;font-weight:bold'); } catch (e) {}
 function whenMode(fn){
   var done = false, once = function(){ if (!done){ done = true; fn(); } };
   (modeReady || Promise.resolve()).then(once).catch(once);
@@ -1557,7 +1557,7 @@ function recentRows(items){
     var dead = !it.nodeId || !NODES[it.nodeId];
     var cl = dead ? null : CLUSTERS[NODES[it.nodeId].cluster];
     html += '<button class="recentrow' + (dead ? ' dead' : '') + '"' + (dead ? ' disabled' : ' data-rnode="' + it.nodeId + '"') + '>';
-    html += '<span class="rd" style="' + (cl ? 'background:hsl(' + cl.hue + ',70%,66%)' : 'background:#4a5468') + '"></span>';
+    html += '<span class="rd" style="' + (cl ? 'background:hsl(' + cl.hue + ',70%,66%)' : 'background:#c3c8d4') + '"></span>';
     html += '<span class="rn">' + escHtml(it.label || it.concept || '（没有名字）') + '</span>';
     if (it.ok === 0 || it.ok === false) html += '<span class="rk bad">没过自检</span>';
     html += '<span class="rm">' + (cl ? escHtml(shortLabel(cl.name, 10)) + ' · ' : '') + agoText(it.at) + '</span>';

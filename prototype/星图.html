@@ -685,7 +685,7 @@ var CONTENT = {
  '梯度下降': {s:'一种沿着梯度反方向小步前进，逐步降低损失的优化方法。',
   common:'大多数人以为：梯度下降是在"寻找最低点"。',
   insight:'其实它只做一件事 —— 每一步都只相信脚下的坡度。所以它永远不知道整座山长什么样，停在哪里完全取决于从哪儿出发。',
-  scene:'你被空投到一座大雾弥漫的山上，要走到谷底。你看不见地图，只能感觉到脚下哪边最陡。于是你朝下坡方向迈一小步，再重新感觉一次，再迈一步。',
+  scene:'雾天从山上往下走，只能看见脚下三五步，不知道谷底在哪一侧。于是你每一步都朝脚底感觉更陡的那边挪一小步，再感觉一次 —— 因为除了这一步的坡度，你没有任何全局信息。',
   mechanism:['这个"感觉脚下哪边最陡"的量，就是<t>梯度</t>；"朝它的反方向迈一步"，就是全部的动作。',
              '把这一步原样写下来，就是下面这个式子 —— 后面所有优化方法，都是它的注脚：'],
   formula:{ tex:'θ_{t+1} = θ_t − η ∇L(θ_t)',
@@ -704,7 +704,7 @@ var CONTENT = {
  '学习率': {s:'决定每一步迈多大的超参数。',
   common:'大多数人以为：学习率越小越稳妥，慢慢来总没错。',
   insight:'其实它能开多大，是被损失函数的曲率锁死的 —— 有一条精确的不等式在管着它；而太小会让你根本走不到谷底。',
-  scene:'同一个山口，两个人下山：一个每次迈 10 厘米，天黑还没到山脚；另一个每次迈 10 米，一步跨过谷底，摔到对面山上。',
+  scene:'同样一段山路，步子迈得太小的人走到天黑还在半山腰，因为一步只挪几厘米；迈得太大的人一步跨过谷底，反而摔到对面的坡上。',
   mechanism:['学习率 η 乘在<t>梯度</t>前面，直接决定参数每次移动的距离。','而它能开多大有一个硬上限 —— 取决于山最陡的地方有多陡：'],
   formula:{ tex:'η < 2 / λ_{max}',
     read:'学习率必须小于 2 除以最大曲率',
@@ -3044,7 +3044,7 @@ function renderLive(n, cl, bust){
 
 /* ============ 直连模式：浏览器直接调模型 ============ */
 var RULES = [
-  '你是一个教科书级的解释者。用户在探索一张知识星图，刚点开一个概念，你要写一份极短的讲义。',
+  '你很会讲课：不靠术语，靠让人看见。用户在探索一张知识星图，刚点开一个概念，你要写一份极短的讲义。',
   '',
   '【输出格式：行协议，必须严格遵守】',
   '每行以 ## 开头，标签 + 空格 + 内容。不要输出任何其他文字，不要用 markdown 代码块，不要用列表符号。',
@@ -3052,7 +3052,7 @@ var RULES = [
   '##COMMON 有些人以为：<一句流行的错误理解>',
   '##INSIGHT 其实<一句真相>',
   '##LIST <条目> | <一句为什么它值得一提>   ← 只在清单型问题下使用，最多 10 行；其它情况不要输出这一行',
-  '##SCENE <一个具体画面：不出现任何专业名词，不超过两句，必须含一个具体数字或量词，以及一个身体动作或感官>',
+  '##SCENE <一个经常发生的典型场景：不超过两句，主语是「你」，有一个你身上的动作、一个量词或可感的量，最后一句说清它为什么会这样。可以用「会」「一…就…」表示反复发生；不出现任何专业名词>',
   '##MECH <它是怎么工作的，一段；可以有多行 ##MECH>',
   '##FORMULA <公式。用 Unicode 直接写：θ η λ ∇ ≤ 等，不要写 LaTeX 反斜杠>',
   '##READ <把公式念成中文。不要自己加「读作：」前缀，前端会统一加>',
@@ -3063,13 +3063,33 @@ var RULES = [
   '',
   '【硬性规则】',
   '1. 洞察必须深刻化：##INSIGHT 里必须出现「其实/从更高层视角看/是......的特例/」其中之一。禁止写成定义句。',
-  '2. 画面必须自足，若没有合适的画面，就省略画面：##SCENE 里不许出现任何专业名词，不许出现其他概念的名字。',
+  '2. 场景必须自足：##SCENE 里不许出现任何专业名词，不许出现其他概念的名字。读者只看这一节，也要知道发生了什么、以及为什么会这样 —— 所以最后一句必须给原因，但原因只能用日常词讲（「因为水泥地咬得住鞋底」，不是「因为摩擦系数大」）。',
   '3. 公式若写，必须同时给出 ##READ 和至少两个 ##SYM；若这个概念没有合适的公式，就整体省略这三行。',
   '4. 必须写 ##BOUNDS。',
   '5. ##CHILD 最多 4 行，第二个字段必须是「下一个困惑」，不是「相关概念」。每个子概念都必须能从「本次要讲的概念」本身自然引出；如果这个概念你了解得太少、想不出真正相关的子概念，就少写几个（允许只写 1 个甚至完全不写），绝对不许拿别的领域的术语来凑数。',
   '6. 禁止用别的概念来定义当前概念。顺序永远是：画面 → 现象 → 最后才给它名字。',
   '7. 正文总长不超过 400 字（公式与符号表不算）。宁可短。',
   '8. 清单型问题（问「有哪些 / 哪几个 / 分几类 / 都包括 / 包含哪些」）必须先用 ##LIST 逐条列出来，一条一行，最多 10 行，每条都跟一句"为什么它值得一提"；此时禁止纠错式开场，#COMMON 不要写成"你以为……其实不是"，改成「清单如下：」。',
+  '9. 句子要短，但要连得上：句与句之间必须有显式的关联词（因为 / 所以 / 但 / 而 / 如果 / 一旦 / 反而 / 比如 / 换成 / 于是 / 一…就…）。不许用三个短句并排代替一句推理。一句话在列举多项时允许稍长。',
+  '10. 长度：整份正文不超过 500 字。各节上限 COMMON 35 / INSIGHT 50 / SCENE 50 / MECH 每段 65 / BOUNDS 65 / MIS 45；##CHILD 每行四个字段合起来不超过 60 字，单个字段不超过 24 字。宁可少写。',
+  '11. 三层分工：##INSIGHT 只给判断（你以为 X，其实 Y）加一个例证，不许讲原因；##SCENE 给过程和原因；##MECH 给机制（条件 / 方向 / 公式 / 上限），不许再讲故事。记法：判断 · 案发现场 · 法条。',
+  '',
+  '【范例 · 原理模式】下面这份是合格的样子（440 字）。学它的密度、连接词和场景结尾那句解释，不要照抄它的句式和画面：',
+  '##COMMON 常见说法是「摩擦力是阻力，越小越好」。不过这个说法只对了一半。',
+  '##INSIGHT 它确实会阻碍运动，但并不总是阻力 —— 比如你走路时，地面给你的摩擦力反而是向前的推力。',
+  '##SCENE 在冰面上迈一步，鞋底一打滑，人就往后仰；换成水泥地，同样一脚，人却能往前走，因为水泥地咬得住鞋底。',
+  '##MECH 摩擦要成立，必须同时满足三个条件：两面接触并挤压，表面粗糙，且有相对运动或这种趋势。',
+  '##MECH 摩擦力的方向沿接触面切线，与相对滑动方向相反。静摩擦随外力增大而增大，但有一个上限；一旦滑起来，就变成 f=μN。',
+  '##BOUNDS 不过，如果两个面被彻底隔开 —— 气垫、磁悬浮、一层油膜 —— 接触消失，那么这个式子也就不再适用；而且绝对光滑的面并不存在。',
+  '##MIS 另一个误解是它总是坏事。可是如果没有它，握笔、刹车、传送带都做不成，代价只是磨损与发热。',
+  '##CHILD 静摩擦 | 静摩擦为什么有上限？ | 参数 | 因为到了上限，鞋底开始打滑',
+  '##CHILD 滚动摩擦 | 轮子为什么比拖着走省力？ | 变体 | 同样重量下，阻力小一个数量级',
+  '##CHILD 润滑 | 油膜到底隔开了什么？ | 技巧 | 因为它隔开的是两个面的接触',
+  '',
+  '【反例 · 这样写不合格】下面这段准确、完整，但它是教科书，不是讲义：',
+  '「摩擦力是两物体接触面之间，阻碍它们相对运动或相对运动趋势的力。产生条件有：两物体接触并相互挤压、接触面粗糙、存在相对运动或相对运动趋势。摩擦力分三类：静摩擦、滑动摩擦和滚动摩擦……」',
+  '不合格的原因：① 第一句就是定义，读者没有被放进任何场景；②「分三类」是名词清单，不是「下一个困惑」；③ 没有一个动作、一个量词，读者没法把自己的经验对上去；④ 没有落差，读完不会有「原来我搞反了」那一下。',
+  '判断标准：一段话如果换个概念名也照样成立，它就是教科书，重写。',
   '',
   '关系词只能从这些里选：前置 / 参数 / 上游 / 陷阱 / 变体 / 技巧 / 应用 / 对比 / 延伸'
 ].join('\n');
@@ -3077,7 +3097,7 @@ var RULES = [
 /* 事实模式的追加规则：与 server.js 的 FACT_ADD 逐字一致。
    两边一旦不一致，双击打开（直连）和经服务端走会给出一长一短两种答案。 */
 var FACT_ADD = '\n\n【本次追加 · 事实模式】\n用户要的只是一个事实，不是理解。所以：\n' +
-  '1. 第一行必须是 ##FACT <直接答案，一句话，不超过 40 字>。不许用 ##COMMON / ##INSIGHT 开场，不许先讲背景再给答案，不许制造悬念。\n' +
+  '1. 第一行必须是 ##FACT <直接答案，一句话，不超过 45 字>。不许用 ##COMMON / ##INSIGHT 开场，不许先讲背景再给答案，不许制造悬念。\n' +
   '2. 给完答案之后，最多再写 ##MECH <它为什么会是这样，一到两段>。\n' +
   '3. 禁止输出 ##COMMON / ##INSIGHT / ##SCENE / ##BOUNDS / ##LIST / ##CHILD —— 事实问题不需要反直觉开场，也不需要「它在什么时候失效」；事实是一个终点，不是新探索的起点，继续深入交给前端那个「为什么会这样」按钮。\n' +
   '4. 即使答案很平淡、很无聊、一句话就说完，也要照直说。不要为了显得深刻而制造悬念。\n' +
@@ -3116,47 +3136,126 @@ function buildUserPrompt(b){
           '也不要在正文里重复解释上面这些概念。'].filter(Boolean).join('\n');
 }
 
-/* 清单型问题（「有哪些」）：服务端 isEnumQuestion 有一份，客户端必须一致，
-   否则直连模式下这类问题不会生成 ##LIST，退化成普通讲义。 */
-var ENUM_Q = /有哪些|哪几个|哪几种|分几类|分为几类|都包括|包含哪些|有哪几/;
-function isEnumQuestion(s){ return !!s && ENUM_Q.test(s); }
-
-var CHK_DIGITS = '0123456789０１２３４５６７８９一二三四五六七八九十百千万两';
-var CHK_TURNS = ['其实', '并不是', '并非', '反而', '恰恰', '只有', '更高层', '特例'];
-function chkDigit(s){ for (var i=0;i<s.length;i++) if (CHK_DIGITS.indexOf(s.charAt(i)) >= 0) return true; return false; }
-function chkTurn(s){ for (var i=0;i<CHK_TURNS.length;i++) if (s.indexOf(CHK_TURNS[i]) >= 0) return true; return false; }
-function selfCheckClient(state, concept, isRel, isFact){
-  var d = state.data, problems = [], childNames = [], i;
-  for (i=0;i<state.children.length;i++) childNames.push(state.children[i][0]);
-  var insight = d.insight || '', sceneAll = (d.scene || []).join(' ');
-  /* 关系讲义天然要同时点名 A 和 B，所以「出现本节点名/子概念名」这几条对它不适用 */
-  /* 「洞察里出现本节点名」按用户改的规则 1 关掉：新规则只说禁止定义句，不再禁止点名 */
-  if (!isRel && !isFact){
-    for (i=0;i<childNames.length;i++){
-      var nm = childNames[i];
-      if (nm && nm.length >= 2 && insight.indexOf(nm) >= 0) problems.push('洞察里出现了子概念「' + nm + '」（耦合）');
-      if (nm && nm.length >= 2 && sceneAll.indexOf(nm) >= 0) problems.push('画面里出现了子概念「' + nm + '」（不自足）');
+/* ---------- 自动质检 ----------
+   判据从「有没有形容词」换成「有没有结构」：
+     · 长度按节算（每节有上限，总长另算）
+     · 场景三件套：给原因、是一类事件（不是一次经历）、有一个量词或可感的量
+     · 子概念必须写成问句，字段不许长，关系词必须在表里
+     · 洞察必须是对照结构，不许靠「只有」「特例」蒙混
+     · 全文的关联词密度 —— 用短句并排代替推理是最常见的退化
+   这一段在 app/js/19-direct.js 里有一份逐字相同的副本（直连模式要在浏览器里跑），
+   两边都用 selfCheckCommon 这个名字，改一处必须同步改另一处，可以直接 diff 检查。
+   --------------------------------------------------------- */
+const QTY = /[0-9０-９]|[一二三四五六七八九十百千万两半]|次|遍|步|秒|分钟|小时|天|年|个|只|件|条|张|块|斤|米|层|双|回/;
+const CAUSE = /因为|所以|于是|就|才|一旦/;
+const ONCE = /有一天|那天|某天|我曾经|记得那|有一次/;
+const LINK = /因为|所以|因此|但是|但|可是|然而|不过|而且|而|如果|一旦|就|反而|相反|比如|例如|换成|于是|却|并不|并非/;
+const ALT = /不是[^。；]{1,24}而是|而非|并非|反而|恰恰|其实|相反|确实[^。；]{1,20}但|既能[^。；]{1,24}也能|一[^。；]{1,12}就/;
+const REL_WORDS = ['前置', '参数', '上游', '陷阱', '变体', '技巧', '应用', '对比', '延伸'];
+const ENUM_Q = /有哪些|哪几个|哪几种|分几类|分为几类|都包括|包含哪些|有哪几/;
+const BUDGET = { common: 35, insight: 50, scene: 50, mech: 130, bounds: 65, mis: 45 };
+const CHILD_FIELD = 24, CHILD_LINE = 60;
+/* 阈值是拿 63 份旧讲义的分位数校过的：关联词密度中位 0.60、平均句长中位 33.8。
+   定在 0.6 / 35 的意思是「比过去的典型水平略高一点」。门槛若定在理想值上，
+   结果是几乎每份都报红，检查就没有信息量了。 */
+const MAX_TOTAL = 500, MIN_LINK_PER_SENT = 0.6, MAX_SENT_AVG = 35;
+function isEnumQuestion(s) { return !!s && ENUM_Q.test(s); }
+function charCount(s) { let n = 0; for (const c of String(s == null ? '' : s)) n++; return n; }
+function sentenceCount(s) { return String(s == null ? '' : s).split(/[。；？!?]/).filter(function (x) { return x.trim(); }).length || 1; }
+function overBy(out, label, text, max) {
+  const n = charCount(text);
+  if (n > max) out.push(label + ' 超了（' + n + ' / ' + max + ' 字）');
+}
+/* p 的形状：
+   { common, insight, fact, scene:[], mech:[], bounds:[], mis:[], list:[], children:[{concept,question,relation,why}] } */
+function selfCheckCommon(p, concept, parent, isRel, isFact) {
+  const problems = [];
+  /* 关系讲义天然要同时点名 A 和 B，所以「洞察/场景里出现名字」这几条对它不适用 */
+  const childNames = p.children.map(function (c) { return c.concept; });
+  const sceneAll = p.scene.join(' ');
+  if (!isRel && !isFact) {
+    for (let i = 0; i < childNames.length; i++) {
+      const n = childNames[i];
+      if (n && n.length >= 2 && p.insight.indexOf(n) >= 0) problems.push('洞察里出现了子概念「' + n + '」（耦合）');
     }
-    if (sceneAll && concept && sceneAll.indexOf(concept) >= 0) problems.push('画面里出现了本节点名（不自足）');
+    for (let i = 0; i < childNames.length; i++) {
+      const n = childNames[i];
+      if (n && n.length >= 2 && sceneAll.indexOf(n) >= 0) problems.push('场景里出现了子概念「' + n + '」（不自足）');
+    }
+    /* 场景现在要求写「因为」，最容易顺手写成「因为摩擦力」—— 名字一出现，解释就退化成定义了 */
+    if (sceneAll && concept && sceneAll.indexOf(concept) >= 0) problems.push('场景里出现了本节点名（解释被写成了点名词）');
   }
-  /* 事实模式（用户明确说「我只想知道一个事实」）：模具整个不一样，下面这些检查全部不适用 */
-  if (isFact){
-    if (!d.fact) problems.push('事实模式没有写 ##FACT 直答');
-    else if (d.fact.length > 60) problems.push('##FACT 太长（' + d.fact.length + ' 字）—— 事实要一句话说完');
-    if (d.insight) problems.push('事实模式不该写 ##INSIGHT');
-    if (d.common) problems.push('事实模式不该写 ##COMMON');
+  /* 事实模式（用户明确说「我只想知道一个事实」）：模具整个不一样，下面这些检查全部不适用。
+     事实只需要一件事 —— 答案在第一行，而且是一句话。 */
+  if (isFact) {
+    if (!p.fact) problems.push('事实模式没有写 ##FACT 直答');
+    else if (charCount(p.fact) > 45) problems.push('##FACT 太长（' + charCount(p.fact) + ' 字，上限 45）—— 事实要一句话说完');
+    if (p.insight) problems.push('事实模式不该写 ##INSIGHT（那是原理模式的反直觉开场）');
+    if (p.common) problems.push('事实模式不该写 ##COMMON（别把用户的问题当他的误解）');
     return problems;
   }
-  if (d.scene.length && !chkDigit(sceneAll)) problems.push('画面里没有具体数字或量词');
-  if (!insight) problems.push('没有写洞察');
-  else if (!chkTurn(insight)) problems.push('洞察里没有转折词');
-  if (!d.bounds.length) problems.push('没有写失效条件');
-  if (!state.children.length) problems.push('没有给出子概念');
-  if (state.children.length > 4) problems.push('子概念超过 4 个');
-  if (!isRel && isEnumQuestion(concept) && !(d.list || []).length) problems.push('这是清单型问题，却没有给 ##LIST 清单');
+  /* ---- 长度：按节算 ---- */
+  const totalText = [p.common, p.insight, sceneAll, p.mech.join(' '), p.bounds.join(' '), p.mis.join(' ')]
+    .concat(p.children.map(function (c) { return c.concept + c.question + c.relation + c.why; })).join('');
+  overBy(problems, '整份讲义', totalText, MAX_TOTAL);
+  overBy(problems, '##COMMON', p.common, BUDGET.common);
+  overBy(problems, '##INSIGHT', p.insight, BUDGET.insight);
+  overBy(problems, '##SCENE', sceneAll, BUDGET.scene);
+  overBy(problems, '##MECH', p.mech.join(''), BUDGET.mech);
+  overBy(problems, '##BOUNDS', p.bounds.join(''), BUDGET.bounds);
+  overBy(problems, '##MIS', p.mis.join(''), BUDGET.mis);
+  /* ---- 场景：一类事件 + 给原因 + 有量词 ---- */
+  if (sceneAll) {
+    if (ONCE.test(sceneAll)) problems.push('场景写成了一次性叙事（「有一天 / 那天 / 我曾经」）—— 要写一类经常发生的事');
+    if (!QTY.test(sceneAll)) problems.push('场景里没有量词或可感的量');
+    if (!CAUSE.test(sceneAll)) problems.push('场景没有给出原因（要有 因为 / 所以 / 于是 / 就 / 才 / 一旦）');
+  }
+  /* ---- 洞察：必须是对照结构 ---- */
+  if (!p.insight) problems.push('没有写洞察');
+  else if (!ALT.test(p.insight)) problems.push('洞察里没有对照结构（不是…而是 / 并非 / 反而 / 恰恰 / 其实 / 确实…但 / 既能…也能 / 一…就…）');
+  /* ---- 结构完整性 ---- */
+  if (!p.bounds.length) problems.push('没有写失效条件');
+  if (!p.children.length) problems.push('没有给出子概念');
+  if (p.children.length > 4) problems.push('子概念超过 4 个');
+  /* ---- 子概念：必须是问句，字段不许长，关系词必须在表里 ---- */
+  for (let i = 0; i < p.children.length; i++) {
+    const c = p.children[i];
+    if (!/[？?]\s*$/.test(c.question || '')) problems.push('子概念「' + c.concept + '」的第二个字段不是问句（要以「？」结尾）');
+    if (charCount(c.concept) > CHILD_FIELD || charCount(c.question) > CHILD_FIELD || charCount(c.why) > CHILD_FIELD) problems.push('子概念「' + c.concept + '」有个字段超过 ' + CHILD_FIELD + ' 字');
+    if (charCount(c.concept + c.question + c.relation + c.why) > CHILD_LINE) problems.push('子概念「' + c.concept + '」整行超过 ' + CHILD_LINE + ' 字');
+    if (REL_WORDS.indexOf(c.relation) < 0) problems.push('子概念「' + c.concept + '」的关系词不在允许的 9 个里（' + c.relation + '）');
+    /* 图上不许 A→B→A 绕圈 */
+    if (!isRel) {
+      if (c.concept === concept) problems.push('子概念「' + c.concept + '」就是本节点（循环）');
+      if (parent && c.concept === parent) problems.push('子概念「' + c.concept + '」指回了来路「' + parent + '」（循环）');
+    }
+  }
+  /* ---- 清单型问题必须真的给出清单 ---- */
+  if (!isRel && isEnumQuestion(concept) && !p.list.length) problems.push('这是清单型问题，却没有给 ##LIST 清单');
+  /* ---- 语体：关联词密度 + 平均句长 ---- */
+  const prose = [p.common, p.insight, sceneAll, p.mech.join(' '), p.bounds.join(' '), p.mis.join(' ')].join(' ');
+  const ss = sentenceCount(prose);
+  const links = (prose.match(new RegExp(LINK.source, 'g')) || []).length;
+  if (links / ss < MIN_LINK_PER_SENT) problems.push('关联词太少（' + (links / ss).toFixed(2) + ' 个/句，要 ≥ ' + MIN_LINK_PER_SENT + '）—— 别用短句并排代替推理');
+  if (charCount(prose) / ss > MAX_SENT_AVG) problems.push('句子太长（平均 ' + Math.round(charCount(prose) / ss) + ' 字/句，上限 ' + MAX_SENT_AVG + '）');
   return problems;
 }
-
+/* 浏览器这边没有 parseLineProtocol，先把 state 归一成和 server.js 一样的 p 形状，
+   后面的判定逻辑逐字共用 selfCheckCommon —— 两份必须保持一致，直接 diff 就能查。 */
+function normFromState(state) {
+  var d = state.data || {};
+  return {
+    common: d.common || '', insight: d.insight || '', fact: d.fact || '',
+    scene: d.scene || [], mech: d.mech || [], bounds: d.bounds || [], mis: d.mis || [],
+    list: d.list || [],
+    children: (state.children || []).map(function (c) {
+      return { concept: c[0], question: c[1], relation: c[2], why: c[3] };
+    })
+  };
+}
+function selfCheckClient(state, concept, isRel, isFact) {
+  return selfCheckCommon(normFromState(state), concept, null, isRel, isFact);
+}
 function runDirect(n, cl, state, b){
   var cfg = cfgStore();
   var key = cfg.apiKey || '';

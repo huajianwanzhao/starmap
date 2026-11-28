@@ -134,7 +134,7 @@ const PROTOCOL = [
   '7. 正文总长不超过 400 字（公式与符号表不算）。宁可短。',
   '8. 清单型问题（问「有哪些 / 哪几个 / 分几类 / 都包括 / 包含哪些」）必须先用 ##LIST 逐条列出来，一条一行，最多 10 行，每条都跟一句"为什么它值得一提"；此时禁止纠错式开场，#COMMON 不要写成"你以为……其实不是"，改成「清单如下：」。',
   '9. 句子要短，但要连得上：句与句之间必须有显式的关联词（因为 / 所以 / 但 / 而 / 如果 / 一旦 / 反而 / 比如 / 换成 / 于是 / 一…就…）。不许用三个短句并排代替一句推理。一句话在列举多项时允许稍长。',
-  '10. 长度：整份正文不超过 500 字。各节上限 COMMON 35 / INSIGHT 50 / SCENE 50 / MECH 每段 65 / BOUNDS 65 / MIS 45；##CHILD 每行四个字段合起来不超过 60 字，单个字段不超过 24 字。宁可少写。',
+  '10. 长度：整份正文不超过 560 字。各节上限 COMMON 35 / INSIGHT 50 / SCENE 100 / MECH 每段 65 / BOUNDS 65 / MIS 45；##CHILD 每行四个字段合起来不超过 60 字，单个字段不超过 24 字。宁可少写。',
   '11. 三层分工：##INSIGHT 只给判断（你以为 X，其实 Y）加一个例证，不许讲原因；##SCENE 给过程和原因；##MECH 给机制（条件 / 方向 / 公式 / 上限），不许再讲故事。记法：判断 · 案发现场 · 法条。',
   '',
   '【范例 · 原理模式】下面这份是合格的样子（440 字）。学它的密度、连接词和场景结尾那句解释，不要照抄它的句式和画面：',
@@ -329,12 +329,15 @@ const LINK = /因为|所以|因此|但是|但|可是|然而|不过|而且|而|�
 const ALT = /不是[^。；]{1,24}而是|而非|并非|反而|恰恰|其实|相反|确实[^。；]{1,20}但|既能[^。；]{1,24}也能|一[^。；]{1,12}就/;
 const REL_WORDS = ['前置', '参数', '上游', '陷阱', '变体', '技巧', '应用', '对比', '延伸'];
 const ENUM_Q = /有哪些|哪几个|哪几种|分几类|分为几类|都包括|包含哪些|有哪几/;
-const BUDGET = { common: 35, insight: 50, scene: 50, mech: 130, bounds: 65, mis: 45 };
+/* SCENE 给到 100：规则 2 要求场景最后一句交代原因，再加上「一类事件 + 动作 + 量词」，
+   实测一条 63 字的场景被判超 —— 50 这个数是在还没加「必须给原因」时定的。
+   各节上限之和 545，总上限取 560。 */
+const BUDGET = { common: 35, insight: 50, scene: 100, mech: 130, bounds: 65, mis: 45 };
 const CHILD_FIELD = 24, CHILD_LINE = 60;
 /* 阈值是拿 63 份旧讲义的分位数校过的：关联词密度中位 0.60、平均句长中位 33.8。
    定在 0.6 / 35 的意思是「比过去的典型水平略高一点」。门槛若定在理想值上，
    结果是几乎每份都报红，检查就没有信息量了。 */
-const MAX_TOTAL = 500, MIN_LINK_PER_SENT = 0.6, MAX_SENT_AVG = 35;
+const MAX_TOTAL = 560, MIN_LINK_PER_SENT = 0.6, MAX_SENT_AVG = 35;
 function isEnumQuestion(s) { return !!s && ENUM_Q.test(s); }
 function charCount(s) { let n = 0; for (const c of String(s == null ? '' : s)) n++; return n; }
 function sentenceCount(s) { return String(s == null ? '' : s).split(/[。；？!?]/).filter(function (x) { return x.trim(); }).length || 1; }

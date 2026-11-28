@@ -49,7 +49,7 @@ function parse(lines) {
 }
 function toState(p) {
   return { data: { common: p.common, insight: p.insight, fact: p.fact, scene: p.scene, mech: p.mech, bounds: p.bounds, mis: p.mis, list: p.list },
-           children: p.children.map(c => [c.concept, c.question, c.relation, c.why]) };
+           children: p.children.map(c => [c.concept, c.relation, c.why, c.question]) };  /* 与 18-live.js:142 的真实顺序一致 */
 }
 
 const GOOD = [

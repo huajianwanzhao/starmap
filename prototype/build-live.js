@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// 从 星图.html 生成两个在线体验版：
+// 从 星图.html（单文件产物，由 node build-single.js 从 app/ 拼出来）生成两个在线体验版：
 //   1) prototype/03-live.html —— 单文件，双击就能用、能整份发给别人
-//   2) live/index.html + live/live.css + live/live.js —— 解耦版，改样式/脚本不用翻 3800 行的单文件
+//   2) live/index.html + live/live.css + live/live.js —— 解耦版，改样式/脚本不用翻 4000 行的单文件
 // 两页共用同一份前端代码，只有 4 处不同：标题、页脚、关于里多一段「你现在打开的是在线版」、配置弹窗的直连文案。
-// 改完 星图.html 跑一次 node build-live.js 即可，两个产物都是自动生成的，不要手改。
+// 一般不用单独跑它：改完 app/ 跑 node build-single.js --all，三个产物一起生成。都是自动生成的，不要手改。
 const fs = require('fs'), path = require('path');
 const ROOT = __dirname;
 const SRC = path.join(ROOT, '星图.html'), OUT = path.join(ROOT, '03-live.html');

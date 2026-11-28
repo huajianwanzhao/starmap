@@ -1,0 +1,27 @@
+/* 00-base.css
+   变量、复位、背景
+   全站的颜色 / 字体只在 :root 里定义一次；星空和星云是两层 fixed 面具，纯装饰。
+*/
+
+  :root{
+    --bg:#ffffff; --ink:#262626; --muted:#8c8c8c; --accent:#4d6bfe; --accent-d:#3b57e8;
+    --line:rgba(0,0,0,.09);
+    --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+  .nebula{position:fixed;inset:-20%;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(38% 30% at 22% 28%, rgba(77,107,254,.07), transparent 70%),
+      radial-gradient(34% 26% at 78% 72%, rgba(120,150,255,.06), transparent 70%),
+      radial-gradient(30% 24% at 55% 88%, rgba(56,189,248,.05), transparent 70%);
+}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+  /* 星星：绝大多数是静态的（只画一次），只有 .tw 那几颗在闪。
+     整个 .stars 是 fixed 铺满视口的一层，上面每多一个无限动画，就等于每帧重画一遍全屏。 */
+  .star{position:absolute;border-radius:50%;background:#c3cef0;opacity:.55}
+  .star.tw{will-change:opacity;animation:twinkle 4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.18}50%{opacity:.8}}
+

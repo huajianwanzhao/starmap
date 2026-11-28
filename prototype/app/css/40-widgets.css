@@ -1,0 +1,86 @@
+/* 40-widgets.css
+   零件
+   闪卡、小地图、合并建议、提示条、双链卡片、最近列表、模具面板。
+*/
+
+  /* ===== 闪卡 ===== */
+  .fc{padding:22px 0 0}
+  .fc-card{perspective:1100px;cursor:pointer;height:min(420px,52vh)}
+  .fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.25,1)}
+  .fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;border-radius:16px;border:1px solid #e9ebf2;background:#fbfbfd;box-shadow:0 14px 40px -30px rgba(15,23,42,.45);padding:26px 22px;overflow-y:auto}
+  .fc-back{transform:rotateY(180deg);background:#f5f8ff;border-color:#dfe6ff}
+  .fc-tag{font-size:10.5px;letter-spacing:.22em;color:#979797;margin-bottom:16px;flex:none}
+  .fc-text{font-size:15px;line-height:1.95;color:#262626}
+  .fc-front .fc-text{font-size:19px;line-height:1.7}
+  .fc-hint{position:absolute;left:22px;right:22px;bottom:16px;font-size:11px;color:#979797;text-align:center}
+  .fc-text .tex{font-size:18px;text-align:center;padding:10px 0 14px}
+  .fc-read{font-size:12.5px;color:#595959;text-align:center;margin-bottom:12px}
+  .fc-sym{font-size:12.5px;color:#737373;line-height:1.9;display:flex;gap:10px}
+  .fc-sym b{color:#262626;font-weight:500;min-width:58px;flex:none}
+  .fc-bar{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+  .fc-bar button{background:#f5f7fa;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:14px;width:46px;height:38px;border-radius:10px;cursor:pointer;transition:.22s}
+  .fc-bar button:hover{background:rgba(77,107,254,.10);border-color:rgba(77,107,254,.35)}
+  .fc-bar span{font-size:12.5px;color:#8c8c8c;letter-spacing:.08em}
+
+  /* ===== 小地图 ===== */
+  .minimap{position:absolute;left:22px;bottom:22px;width:184px;height:124px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.94);z-index:26;overflow:hidden;cursor:crosshair;box-shadow:0 8px 24px -18px rgba(15,23,42,.5)}
+  .mm-dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+  .mm-view{position:absolute;border:1px solid rgba(77,107,254,.55);border-radius:3px;background:rgba(77,107,254,.05)}
+  .mm-tip{position:absolute;left:9px;top:7px;font-size:9.5px;letter-spacing:.16em;color:#979797;pointer-events:none}
+
+  /* ===== 合并建议 ===== */
+  .askmerge{position:fixed;left:50%;bottom:9%;transform:translate(-50%,12px);width:min(520px,86vw);background:#fff;border:1px solid rgba(77,107,254,.2);border-radius:16px;padding:20px 22px;backdrop-filter:blur(16px);box-shadow:0 24px 60px -30px rgba(15,23,42,.4);opacity:0;pointer-events:none;transition:.4s;z-index:60}
+  .askmerge.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .askmerge .mt{font-size:11px;letter-spacing:.2em;color:#8c8c8c;margin-bottom:10px}
+  .askmerge .mq{font-size:17px;color:#262626;margin-bottom:18px}
+  .askmerge .ma{display:flex;gap:10px;flex-wrap:wrap}
+  .askmerge .ma button{font-family:inherit;font-size:12.5px;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.25s;border:1px solid var(--line);background:none;color:#737373}
+  .askmerge .ma button.primary{background:var(--accent);border-color:transparent;color:#fff}
+  .askmerge .ma button:not(.primary):hover{color:var(--accent);border-color:rgba(77,107,254,.5)}
+  .aliasline{font-size:12.5px;color:#737373;line-height:1.9;margin:-10px 0 24px;padding-left:14px}
+
+  /* ===== 提示条 ===== */
+  .toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-12px);background:#1f2937;border:1px solid #1f2937;color:#f5f5f5;font-size:12.5px;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.4s;z-index:40;white-space:nowrap;box-shadow:0 14px 34px -18px rgba(15,23,42,.6)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+  .toast .tact{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-family:inherit;font-size:12px;padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .toast .tact:hover{background:rgba(255,255,255,.24)}
+
+  /* ===== 双链：手动连上的两个节点，让 AI 说一句它们是什么关系 ===== */
+  .lrel{margin:8px 0 0;padding:10px 13px;border-radius:10px;border:1px solid #e0e7ff;background:#f7f9ff;max-width:100%}
+  .lrel .lrt{display:inline-block;font-size:11px;letter-spacing:.04em;padding:2px 9px;border-radius:999px;background:rgba(77,107,254,.1);border:1px solid rgba(77,107,254,.3);color:var(--accent);margin-right:8px;vertical-align:1px}
+  .lrel p{margin:0;font-size:13px;line-height:1.85;color:#3f4a68;display:inline}
+  .lrel .lrp{font-size:13px;line-height:1.85;color:#3f4a68;margin:0}
+  .lrel .lrs{font-size:12px;color:#8c8c8c;margin:6px 0 0}
+  .lrel button{background:none;border:none;color:var(--accent);font-family:inherit;font-size:12px;padding:0;cursor:pointer;border-bottom:1px dashed rgba(77,107,254,.35)}
+  .lrel button:hover{color:#1f3fd8;border-bottom-color:#1f3fd8}
+  .lrel .lrbusy{color:#8c8c8c;font-size:12px}
+  .lrel .lrtitle{display:inline-block;font-size:11.5px;color:var(--accent);background:rgba(77,107,254,.08);border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:1px}
+  .lrel button.lrt{font-family:inherit;cursor:pointer;border:1px solid rgba(77,107,254,.3)}
+  .links line.cross.manual.labeled{stroke-dasharray:none;stroke-width:1.6;opacity:.9!important}
+
+  /* ===== 「最近弄懂的」 ===== */
+  .recentlist{margin:6px 0 0;max-height:54vh;overflow:auto;padding-right:4px}
+  .recentrow{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:#fbfbfd;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 7px;color:#3f4a68;font-family:inherit;font-size:13px;cursor:pointer}
+  .recentrow:hover{background:#f2f5ff;border-color:rgba(77,107,254,.3);color:var(--ink)}
+  .recentrow.dead{opacity:.55;cursor:default}
+  .recentrow .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .recentrow .rm{font-size:11.5px;color:#8c8c8c;white-space:nowrap}
+  .recentrow .rd{width:7px;height:7px;border-radius:50%;flex:none;background:hsl(var(--h,222) 70% 66%)}
+  .recentrow .rk{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid rgba(77,107,254,.25);color:#4d6bfe;white-space:nowrap}
+  .recentrow .rk.bad{border-color:rgba(220,38,38,.3);color:#dc2626}
+  .recentempty{font-size:12.5px;color:#8c8c8c;line-height:1.9;margin:8px 0 0}
+
+  /* ===== 模具：讲义长什么样，是用户可以改的文本 ===== */
+  .tpllist{margin:8px 0 0;max-height:46vh;overflow:auto;padding-right:4px}
+  .tplrow{display:block;width:100%;text-align:left;background:#fbfbfd;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:0 0 8px;color:#3f4a68;font-family:inherit;cursor:pointer}
+  .tplrow:hover{background:#f2f5ff;border-color:rgba(77,107,254,.3)}
+  .tplrow.on{border-color:rgba(77,107,254,.5);background:rgba(77,107,254,.06)}
+  .tplrow .tpln{font-size:13.5px;color:#262626;margin:0 0 3px;line-height:1.6}
+  .tplrow .tpld{font-size:12px;color:#737373;line-height:1.8;margin:0}
+  .tplrow .tplm{font-size:11px;color:#979797;margin:6px 0 0;font-family:ui-monospace,Consolas,monospace}
+  .tplrow .tplcur{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid rgba(77,107,254,.4);color:var(--accent);margin-left:7px;vertical-align:1px}
+  .tpldir{font:11.5px/1.7 ui-monospace,Consolas,monospace;color:#979797;word-break:break-all;margin:10px 0 0}
+  #diag{position:fixed;right:10px;bottom:10px;z-index:9999;font:12px/1.7 ui-monospace,Consolas,monospace;color:#374151;background:rgba(255,255,255,.96);border:1px solid #e5e7eb;border-radius:10px;padding:8px 11px;max-width:52ch;white-space:pre-wrap;cursor:pointer;pointer-events:auto;box-shadow:0 10px 26px -18px rgba(15,23,42,.5)}
+  #diag:empty{display:none}

@@ -1,0 +1,140 @@
+/* 20-graph.css
+   星图本体
+   #world 坐标系、航线、节点三档层级（恒星 / 行星 / 卫星）、左上角搜索与下钻、徽章与悬浮态。
+*/
+
+  /* ===== 星图 ===== */
+  .screen-universe{position:fixed;inset:0;z-index:10;opacity:0;pointer-events:none;transition:opacity .8s;-webkit-user-select:none;user-select:none}
+  /* 星图层一律不可选中（拖拽时不会再刷出蓝色高亮）；讲义正文与输入框除外 */
+  .pbody, .pbody *{-webkit-user-select:text;user-select:text}
+  .screen-universe input{-webkit-user-select:text;user-select:text}
+  .screen-universe.on{opacity:1;pointer-events:auto}
+
+  .topbar{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:30;pointer-events:none}
+  .topbar > *{pointer-events:auto}
+  .brandwrap{position:relative}
+  .brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.16em;color:var(--ink);background:#fff;border:1px solid var(--line);font-family:inherit;cursor:pointer;padding:8px 14px;border-radius:999px;transition:.25s;box-shadow:0 6px 18px -12px rgba(15,23,42,.35)}
+  .brand:hover{background:#f5f6f9}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(77,107,254,.14)}
+  .brand .caret{font-size:9px;color:var(--muted);margin-left:2px}
+  .menu{position:absolute;top:46px;left:0;min-width:290px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(14px);box-shadow:0 20px 44px -22px rgba(15,23,42,.4);opacity:0;transform:translateY(-8px);pointer-events:none;transition:.25s}
+  .menu.open{opacity:1;transform:none;pointer-events:auto}
+  .menu .cap{font-size:10.5px;letter-spacing:.2em;color:#979797;padding:8px 10px 6px}
+  .menu button.item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:none;border:0;color:var(--ink);font-family:inherit;font-size:13.5px;padding:10px;border-radius:9px;cursor:pointer;text-align:left;transition:.2s}
+  .menu button.item:hover{background:#f2f4ff}
+  .menu button.item .meta{font-size:11px;color:var(--muted);white-space:nowrap}
+  .menu .sep{height:1px;background:var(--line);margin:7px 4px}
+  .cdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:9px;vertical-align:middle}
+
+  /* ===== 左上：首页 + 下拉 + 搜索（兼提问入口）===== */
+  .tleft{position:relative;z-index:2;display:flex;align-items:center;gap:8px}
+  .brand.sq{padding:7px 11px}
+  .brand.sq .caret{margin:0;font-size:10px}
+  .searchwrap{position:relative;width:210px;transition:width .28s cubic-bezier(.2,.8,.25,1)}
+  .searchwrap:focus-within{width:360px}
+  .sinput{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:12.5px;padding:8px 13px;border-radius:999px;outline:none;transition:border-color .25s,box-shadow .25s;box-shadow:0 6px 18px -12px rgba(15,23,42,.35)}
+  .sinput::placeholder{color:#b0b0b0}
+  .sinput:focus{border-color:rgba(77,107,254,.55);box-shadow:0 0 0 3px rgba(77,107,254,.10)}
+  .sres{position:absolute;top:42px;left:0;width:360px;max-height:62vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 20px 44px -22px rgba(15,23,42,.4);opacity:0;transform:translateY(-6px);pointer-events:none;transition:.22s}
+  .sres.open{opacity:1;transform:none;pointer-events:auto}
+  .sres .hint{font-size:10.5px;letter-spacing:.14em;color:#979797;padding:8px 10px 5px}
+  .sres .row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--ink);transition:.15s}
+  .sres .row.active{background:#f2f4ff}
+  .sres .row .lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sres .row .sub{font-size:11px;color:#979797;white-space:nowrap;flex:none}
+  .sres .row .bdg{flex:none;font-size:9.5px;letter-spacing:.08em;color:#4d6bfe;border:1px solid rgba(77,107,254,.28);border-radius:5px;padding:1px 5px}
+  .sres .row .bdg.q{color:#3b57e8;border-color:rgba(77,107,254,.42)}
+  .sres .row.askrow .lb{color:#4d6bfe}
+
+  .controls{position:absolute;left:50%;top:13px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 8px 24px -18px rgba(15,23,42,.5)}
+  .controls button{background:none;border:0;color:var(--muted);font-family:inherit;font-size:12px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.22s;white-space:nowrap}
+  .controls button:hover{background:#f5f6f9;color:var(--ink)}
+  .controls button.active{background:rgba(77,107,254,.10);color:var(--accent)}
+
+  .viewport{position:absolute;inset:0;overflow:hidden;cursor:grab;z-index:10}
+  .viewport.dragging{cursor:grabbing}
+  .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+  .links{position:absolute;left:0;top:0;overflow:visible}
+  .links line{stroke-width:1;vector-effect:non-scaling-stroke;stroke:rgba(77,107,254,.34);transition:stroke .4s}
+  .links line.hot{stroke:rgba(77,107,254,.8)}
+  /* 星际航线：默认隐藏，只有需要时才浮现 */
+  .links line.cross{stroke:rgba(77,107,254,.42);stroke-dasharray:3 8;stroke-width:1.2;opacity:0;transition:opacity .55s}
+  body.lanes-on .links line.cross{opacity:1}
+  .links line.cross.hot{stroke:rgba(59,87,232,.95)}
+
+  .node{position:absolute;transform:translate(-50%,-50%) scale(.4);opacity:0;padding:9px 16px;border-radius:999px;font-size:13.5px;white-space:nowrap;cursor:grab;transition:opacity .5s,transform .5s cubic-bezier(.2,.85,.3,1.25),background .3s,border-color .3s,box-shadow .22s;transform-origin:50% 50%;box-shadow:0 1px 3px rgba(15,23,42,.07)}
+  .node:active{cursor:grabbing}
+  /* 问题节点：圆角矩形，和胶囊状的概念明显不同 */
+  .node.q{border-radius:13px;padding:11px 19px;font-size:14px;font-weight:600;box-shadow:0 8px 22px -14px rgba(77,107,254,.5)}
+  .node .qmk{color:var(--accent);margin-right:8px;font-size:11px;opacity:.95}
+  .node .mk{color:var(--accent);margin-left:8px;font-size:10px}
+  .node .rel{font-size:10px;letter-spacing:.06em;opacity:.65;margin-left:7px}
+  .node.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .node.visited{background:var(--accent);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 6px 20px -12px rgba(77,107,254,.7)}
+  body.lanes-on .node.shared{border-style:dashed}
+  .node.pulse:after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:1px solid var(--accent);animation:pulse 1.1s ease-out 2}
+  .node.show.dim{opacity:0;transform:translate(-50%,-50%) scale(.62);pointer-events:none}
+  .node.picked{outline:2px solid rgba(77,107,254,.85);outline-offset:3px;box-shadow:0 0 30px -10px rgba(77,107,254,.6)}
+  /* ===== 三档层级：0 恒星（实心 + 柔光）/ 1 行星（浅底 + 亮边）/ ≥2 卫星（白底细边）=====
+     每档只给同一组变量乘系数；配色一律走 CSS，不再写内联样式，这样 .visited / .picked 才会重新生效。
+     选择器里显式列出 .t1/.root，是为了让层级色的特异性 ≥(0,2,0)，能压过上面的 .node.visited。 */
+  .node{--f-s:.72;--f-l:.95;--f-a:.86;--f-bd:1;--f-tx:.9;--nd-pad:9px 16px;--nd-fs:13.5px}
+  .node.t1{--f-s:.94;--f-l:1.06;--f-a:1.35;--f-bd:1.45;--f-tx:1;--nd-pad:11px 18px;--nd-fs:14.5px}
+  .node.root{--f-s:1.12;--f-l:1.14;--f-a:2;--f-bd:2.05;--f-tx:1;--nd-pad:13px 21px;--nd-fs:16px;z-index:3;letter-spacing:.01em}
+  .node,.node.q,.node.t1,.node.t1.q,.node.root,.node.root.q{
+    padding:var(--nd-pad);font-size:var(--nd-fs);
+    background:hsl(var(--h,222) 20% 97.5%);
+    border:1px solid hsl(var(--h,222) 22% 74% / calc(.34 * var(--f-bd)));
+    color:#2c3547
+  }
+  .node.t1,.node.t1.q{background:hsl(var(--h,222) 24% 95.5%)}
+  /* 恒星：蓝底白字 + 一圈柔和投影（静态 box-shadow + 可合成的 ::before 呼吸，不用 filter:blur） */
+  .node.root,.node.root.q{
+    background:var(--accent);border-color:transparent;color:#fff;
+    box-shadow:0 12px 30px -16px rgba(77,107,254,.85),0 0 0 6px rgba(77,107,254,.06)
+  }
+  .node.root.picked{box-shadow:0 0 0 3px rgba(77,107,254,.28),0 12px 30px -16px rgba(77,107,254,.85)}
+  .node.root::before{content:"";position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(77,107,254,.14) 0%,rgba(77,107,254,.06) 36%,transparent 68%);will-change:opacity;animation:rootGlow 8s ease-in-out infinite}
+  @keyframes rootGlow{0%,100%{opacity:.62}50%{opacity:1}}
+  body.far .node.root::before{display:none}   /* 缩得很远时这团光只有几像素大，没必要留着动画 */
+  .node.root .qmk{font-size:13px;color:#fff}
+  /* 读过的节点：二级以下照旧变实心蓝；根 / 一级不涂蓝（否则看不出层级色），只在右上角点一颗小圆点 */
+  .node.visited:not(.root):not(.t1){background:var(--accent);color:#fff;border-color:transparent}
+  .node.visited.root::after,.node.visited.t1::after{content:"";position:absolute;right:-6px;top:-6px;width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid var(--accent);box-shadow:0 2px 6px -2px rgba(77,107,254,.6);pointer-events:none}
+  /* 合并后的「桥」：两颗恒星之间的关系本身也是一个节点 —— 稍宽、稍亮，带 ⇄ 记号 */
+  .node.bridge{--f-s:1.02;--f-l:1.18;--f-a:1.55;--f-bd:1.9;letter-spacing:.02em}
+  /* 事实节点：去饱和 = 「这是一个标记，不是一个值得深挖的概念」 */
+  .node.fact{--f-s:.30;--f-l:1.04;--f-a:1.9;--f-bd:1.3;--f-tx:.94;letter-spacing:0}
+  .node.fact,.node.fact.q{background:#f7f8fa;border-color:rgba(0,0,0,.12);color:#5f6b80}
+  .node.fact .fmk{font-size:11px;margin-right:5px;color:#8c8c8c}
+  .badge.factb{background:#f1f5f9;color:#475569;border-color:#dbe3ea}
+  .factbox{margin:2px 0 14px;padding:13px 16px;border-radius:12px;background:linear-gradient(180deg,#f6f8ff,#ffffff);border:1px solid #e2e8f8}
+  .factbox b{display:block;font-size:10.5px;letter-spacing:.18em;color:#8c8c8c;margin-bottom:6px;font-weight:400}
+  .factbox .fans{font-size:16.5px;line-height:1.55;color:#262626}
+  .factbox .fnote{margin-top:9px;font-size:11.5px;color:#8c8c8c;line-height:1.6}
+  .upgrade{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:14px 0 2px;padding:10px 15px;border-radius:11px;background:rgba(77,107,254,.06);border:1px solid rgba(77,107,254,.24);color:var(--accent);font-family:inherit;font-size:12.5px;cursor:pointer;transition:.2s}
+  .upgrade:hover{background:rgba(77,107,254,.12);border-color:rgba(77,107,254,.4)}
+  .upgrade .ar{margin-left:auto;opacity:.75}
+  .modes{display:flex;gap:6px;justify-content:center;margin:15px 0 2px}
+  .modebtn{background:#f7f8fa;border:1px solid var(--line);color:#737373;font-family:inherit;font-size:12.5px;padding:8px 15px;border-radius:999px;cursor:pointer;transition:.22s}
+  .modebtn:hover{color:var(--ink)}
+  .modebtn.active{background:rgba(77,107,254,.10);border-color:rgba(77,107,254,.34);color:var(--accent)}
+  .modebtn.active[data-m="fact"]{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+  .node.bridge .bmk{font-size:13px;margin-right:6px;color:var(--accent)}
+  .links line.bridge{stroke:rgba(99,124,255,.55);stroke-width:1.7}
+  .links line.bridge.hot{stroke:rgba(77,107,254,.95)}
+  .links line.cross.manual{stroke:rgba(37,99,235,.7)}
+  .links line.dim{opacity:0}
+  body.lanes-on .links line.cross.dim{opacity:0}
+  @keyframes pulse{from{transform:scale(.9);opacity:.9}to{transform:scale(1.5);opacity:0}}
+
+  .clabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.4em;color:rgba(70,80,105,.42);white-space:nowrap;pointer-events:none}
+  body.far .clabel{color:rgba(45,55,80,.72);font-size:12px}
+  body.far .node{opacity:.55}
+  body.far .node.root{opacity:.95}
+  body.far .node.show.dim{opacity:0}
+  /* 正在滚轮缩放：先去掉模糊光晕和投影（重画最贵的部分），停手后再淡回来 */
+  body.zooming .node,body.zooming .node.q,body.zooming .node.visited,body.zooming .node.root{box-shadow:none !important}
+  body.zooming .node.root::before{display:none}
+  body.zooming .node{transition:box-shadow .22s}
+

@@ -502,7 +502,10 @@ function readBody(req) {
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 function serveStatic(pathname, res) {
-  let rel = decodeURIComponent(pathname === '/' ? '/星图.html' : pathname);
+  /* 首页优先给拆分后的 index.html（改 app/ 下的文件，刷新就生效，不用重新打包）；
+     没有 index.html 的目录继续用单文件版 星图.html，行为不变。 */
+  const HOME = fs.existsSync(path.join(ROOT, 'index.html')) ? '/index.html' : '/星图.html';
+  let rel = decodeURIComponent(pathname === '/' ? HOME : pathname);
   const file = path.join(ROOT, path.normalize(rel).replace(/^(\.\.[\/\\])+/, ''));
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

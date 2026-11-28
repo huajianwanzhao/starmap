@@ -1,0 +1,124 @@
+/* 30-panel.css
+   右侧讲义面板
+   面板骨架、每节的标题、公式块、符号表、❌/✅ 两栏、设置弹窗、关于页、诊断浮层。
+*/
+
+  /* ===== 面板 ===== */
+  .panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,42vw);background:#fff;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.25,1);z-index:25;display:flex;flex-direction:column}
+  .panel.open{transform:none;box-shadow:-30px 0 70px -50px rgba(15,23,42,.5)}
+  .phead{display:flex;align-items:center;gap:8px;padding:16px 14px 10px;border-bottom:1px solid var(--line)}
+  .phead .crumb{flex:1;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ghost{background:none;border:1px solid transparent;color:var(--muted);font-family:inherit;font-size:14px;width:30px;height:30px;border-radius:8px;cursor:pointer;transition:.2s}
+  .ghost:hover{background:#f2f4f8;color:var(--ink)}
+  .ghost.spin{animation:spin 1s linear infinite;color:var(--accent)}
+  .ghost#delBtn{font-size:13px}
+  .ghost#delBtn:hover{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35);color:#dc2626}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pbody{flex:1;overflow-y:auto;padding:26px 26px 60px}
+  .pbody::-webkit-scrollbar{width:8px}
+  .pbody::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14);border-radius:8px}
+  .badge{display:inline-block;font-size:10.5px;letter-spacing:.14em;color:var(--accent);border:1px solid rgba(77,107,254,.28);background:rgba(77,107,254,.06);padding:4px 10px;border-radius:999px;margin-bottom:16px}
+  .badge.qb{color:#3b57e8;border-color:rgba(77,107,254,.34);background:rgba(77,107,254,.09)}
+  .pbody h2{font-size:26px;font-weight:400;margin:0 0 12px}
+  .pbody .summary{color:#595959;font-size:14px;line-height:1.85;margin:0 0 24px;padding-left:14px;border-left:2px solid rgba(77,107,254,.45)}
+  .lecture p{font-size:14.5px;line-height:2.05;color:#404040;margin:0 0 18px}
+  .rv{opacity:0;transform:translateY(7px);transition:opacity .5s,transform .5s}
+  .rv.on{opacity:1;transform:none}
+  .insight{background:#f7f9ff;border:1px solid #e0e7ff;border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:0 0 26px;font-size:15px;line-height:1.9;color:#262626}
+  .insight b{display:block;font-size:10.5px;letter-spacing:.22em;color:var(--accent);font-weight:400;margin-bottom:8px}
+  .insight .isk{display:block;font-size:13.5px;color:#737373;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed rgba(0,0,0,.09)}
+  .sec{margin:0 0 24px}
+  .sech{font-size:10.5px;letter-spacing:.22em;color:#8c8c8c;margin:0 0 12px}
+.moldtag{font-size:10.5px;letter-spacing:.18em;color:#4d6bfe;margin:0 0 18px;padding:4px 10px;display:inline-block;border:1px solid rgba(77,107,254,.2);border-radius:999px;background:rgba(77,107,254,.05)}
+.dpair{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 14px}
+.dpair>div{font-size:14.5px;line-height:1.85;padding:9px 12px;border-radius:9px}
+.dpbad{background:#fef2f2;border-left:3px solid #f2a6a6;color:#9b3d3d}
+.dpok{background:#f0fdf4;border-left:3px solid #86e0ae;color:#2f6a48}
+@media(min-width:760px){.dpair{grid-template-columns:1fr 1fr;gap:10px}}
+  .lstset{list-style:none;margin:0;padding:0}
+  .lstset li{padding:9px 0;border-bottom:1px dashed rgba(0,0,0,.07);font-size:14.5px;line-height:1.6}
+  .lstset li:last-child{border-bottom:0}
+  .lstset b{font-weight:500;color:#1f2937}
+  .lstwhy{display:block;font-size:13px;color:#737373;margin-top:3px}
+  .fbox{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 24px}
+  .fbox .tex{font-size:19px;text-align:center;color:#1f2937;padding:8px 0 14px;overflow-x:auto}
+  .fbox .fread{font-size:12.5px;color:#595959;line-height:1.8;margin-bottom:12px;text-align:center}
+  .fbox .fsym{font-size:12.5px;color:#737373;line-height:1.95;display:flex;gap:10px}
+  .fbox .fsym b{color:#262626;font-weight:500;min-width:58px;flex:none}
+  .fbox .fex{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:#595959;line-height:1.85}
+  .drills button.asks{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 14px}
+  .askq{font-size:13px;color:#262626}
+  .askc{font-size:10.5px;color:#979797;letter-spacing:.04em}
+  .fromline{font-size:12.5px;color:#737373;line-height:1.85;margin:-6px 0 20px;padding-left:14px;border-left:2px solid rgba(77,107,254,.25)}
+  .term{color:var(--accent);border-bottom:1px dashed rgba(77,107,254,.45);cursor:pointer;transition:.2s;padding-bottom:1px}
+  .term:hover{color:#1f3fd8;background:rgba(77,107,254,.08);border-bottom-color:transparent;border-radius:3px}
+  .kickerline{margin:34px 0 12px;font-size:11px;letter-spacing:.22em;color:#979797}
+  .drills{display:flex;flex-wrap:wrap;gap:8px}
+  .drills button{background:rgba(77,107,254,.05);border:1px solid rgba(77,107,254,.22);color:#3f4a68;font-family:inherit;font-size:12.5px;padding:8px 14px;border-radius:999px;cursor:pointer;transition:.25s}
+  .drills button:hover{background:rgba(77,107,254,.13);color:#1f2937}
+  .drills button.lane{background:rgba(77,107,254,.09);border-color:rgba(77,107,254,.32);color:#3b57e8}
+  .drills button.lane:hover{background:rgba(77,107,254,.18)}
+  .lanenote{font-size:12.5px;color:#6b7a99;line-height:1.85;margin:0 0 12px}
+
+  .pfoot{flex:none;border-top:1px solid var(--line);padding:12px 16px 14px;background:#fbfbfc}
+  .askline{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:2px 2px 6px}
+  .askline input{flex:1;background:none;border:0;outline:none;color:var(--ink);font-family:inherit;font-size:13.5px;padding:6px 0}
+  .askline input::placeholder{color:#b0b0b0}
+  .askline button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#f2f4f8;color:var(--ink);cursor:pointer;font-size:14px;transition:.25s;flex:none}
+  .askline button:hover{background:var(--accent);color:#fff;border-color:transparent}
+  .followhint{margin-top:8px;font-size:11px;color:#979797;letter-spacing:.04em}
+
+  /* ===== 设置弹窗 ===== */
+  /* 这里原本常驻一条全屏 backdrop-filter:blur(6px)：即使 opacity:0 没显示，合成器仍然每帧
+     要把它背后的整屏内容抓下来再模糊一次。改成只在 .on 时才挂上，关着的时候彻底不参与。 */
+  .cfgmodal{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.28);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .cfgmodal.on{opacity:1;pointer-events:auto;visibility:visible;backdrop-filter:blur(6px)}
+  .cfgcard{width:min(520px,90vw);max-height:88vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 26px 22px;box-shadow:0 30px 70px -30px rgba(15,23,42,.45)}
+  .cfgh{font-size:16px;margin-bottom:6px}
+  .cfgsub{font-size:12px;color:#8c8c8c;margin-bottom:20px;line-height:1.75}
+  .cfgl{display:block;margin-bottom:14px}
+  .cfgl span{display:block;font-size:11px;letter-spacing:.18em;color:#979797;margin-bottom:7px}
+  .cfgl input{width:100%;background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font-family:inherit;font-size:13.5px;outline:none;transition:.25s}
+  .cfgl input:focus{border-color:var(--accent)}
+  .cfgprov{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 18px}
+  .cfgprov button{background:none;border:1px solid var(--line);color:#737373;font-family:inherit;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.22s}
+  .cfgprov button:hover{color:var(--accent);border-color:rgba(77,107,254,.45);background:rgba(77,107,254,.05)}
+  .cfgmsg{font-size:12.5px;color:#595959;min-height:18px;margin-bottom:12px;line-height:1.7}
+  .cfgmsg.err{color:#dc2626}
+  .cfgmsg.ok{color:#15803d}
+  .cfgacts{display:flex;gap:10px;flex-wrap:wrap}
+  .cfgacts button{font-family:inherit;font-size:13px;padding:10px 18px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:none;color:#737373;transition:.25s}
+  .cfgacts button.primary{background:var(--accent);border-color:transparent;color:#fff}
+  .cfgacts button:not(.primary):hover{color:var(--accent);border-color:rgba(77,107,254,.5)}
+  .cfgacts button.primary:hover{background:var(--accent-d);color:#fff}
+  .cfgnote{margin-top:16px;font-size:11.5px;color:#979797;line-height:1.8}
+
+  /* ===== 关于 / 合规说明 ===== */
+  .aboutcard{width:min(660px,92vw)}
+  .absec{margin-bottom:20px}
+  .absec h4{margin:0 0 7px;font-size:13px;color:#262626;display:flex;align-items:center;gap:8px}
+  .absec h4 .abi{font-size:13px;opacity:.8}
+  .absec p{margin:0 0 9px;font-size:12.5px;line-height:1.85;color:#595959}
+  .absec p:last-child{margin-bottom:0}
+  .absec b{color:#262626;font-weight:600}
+  .absec code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f2f4f8;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#3f4a68}
+  .absec .warn{color:#b91c1c}
+  .absec ul{margin:0 0 9px;padding-left:18px}
+  .absec li{font-size:12.5px;line-height:1.85;color:#595959;margin-bottom:5px}
+  .landfoot{margin-top:26px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;justify-content:center;font-size:11.5px;color:#979797;line-height:1.7}
+  .landfoot .lfbtn{background:none;border:1px solid var(--line);color:#8c8c8c;font-family:inherit;font-size:11.5px;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.22s}
+  .landfoot .lfbtn:hover{color:var(--accent);border-color:rgba(77,107,254,.4);background:rgba(77,107,254,.05)}
+
+  /* ===== 生成自检（默认折叠，只在需要时展开） ===== */
+  .selfcheck{margin:26px 0 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:#8c8c8c;line-height:1.85}
+  .selfcheck summary{cursor:pointer;color:#8c8c8c;font-size:11.5px;letter-spacing:.06em;outline:none;list-style:none}
+  .selfcheck summary::-webkit-details-marker{display:none}
+  .selfcheck summary:before{content:"⚠ ";opacity:.7}
+  .selfcheck p{margin:10px 0 0;color:#737373}
+
+  /* ===== 面板 tab ===== */
+  .ptabs{display:flex;gap:6px;padding:10px 14px 0}
+  .ptabs button{flex:1;background:none;border:1px solid transparent;border-bottom:1px solid var(--line);color:#8c8c8c;font-family:inherit;font-size:12.5px;padding:9px 6px;border-radius:8px 8px 0 0;cursor:pointer;transition:.22s}
+  .ptabs button:hover{color:var(--ink);background:#f5f7fa}
+  .ptabs button.on{color:var(--accent);background:rgba(77,107,254,.08);border-color:rgba(77,107,254,.22);border-bottom-color:transparent}
+
